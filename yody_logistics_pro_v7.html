@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YODY Logistics Pro v7.0</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #f0f2f7;
+  --white: #ffffff;
+  --surface: #f8f9fc;
+  --border: #e4e8f0;
+  --text: #1a2035;
+  --sub: #6b7694;
+  --accent: #2563eb;
+  --accent-light: #dbeafe;
+  --green: #059669;
+  --green-light: #d1fae5;
+  --red: #dc2626;
+  --red-light: #fee2e2;
+  --orange: #d97706;
+  --orange-light: #fef3c7;
+  --purple: #7c3aed;
+  --purple-light: #ede9fe;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* ── TOP NAV ── */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  height: 60px;
+  gap: 32px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+}
+.logo {
+  font-size: 18px; font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+  display: flex; align-items: center; gap: 8px;
+  white-space: nowrap;
+}
+.logo span { color: var(--text); }
+.logo-ver {
+  font-size: 10px; font-weight: 600;
+  background: var(--accent); color: white;
+  padding: 2px 6px; border-radius: 4px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.nav-tabs {
+  display: flex; gap: 4px; flex: 1;
+}
+.nav-tab {
+  padding: 8px 18px; border-radius: 8px;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+  color: var(--sub); border: none; background: none;
+  display: flex; align-items: center; gap: 7px;
+}
+.nav-tab:hover { background: var(--surface); color: var(--text); }
+.nav-tab.active { background: var(--accent-light); color: var(--accent); }
+.nav-tab .badge {
+  background: var(--accent); color: white;
+  font-size: 10px; padding: 1px 5px; border-radius: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.nav-tab.active .badge { background: var(--accent); }
+
+/* ── LAYOUT ── */
+.layout { display: flex; height: calc(100vh - 60px); overflow: hidden; }
+
+.sidebar {
+  width: 300px; flex-shrink: 0;
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 20px 16px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.main { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .8px;
+  color: var(--sub); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+
+/* ── FILE UPLOAD ── */
+.upload-item {
+  margin-bottom: 12px;
+}
+.upload-label {
+  font-size: 12px; font-weight: 600; color: var(--sub);
+  margin-bottom: 5px; display: block;
+}
+.upload-btn {
+  width: 100%;
+  border: 1.5px dashed var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  background: var(--surface);
+  font-size: 12px; color: var(--sub);
+  position: relative;
+}
+.upload-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.upload-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.upload-btn.loaded { border-color: var(--green); color: var(--green); background: var(--green-light); border-style: solid; }
+
+/* ── INPUTS ── */
+.inp {
+  width: 100%; padding: 9px 11px;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  font-family: 'Sora', sans-serif; font-size: 13px;
+  color: var(--text); background: var(--white);
+  outline: none; transition: border .2s;
+  margin-bottom: 8px;
+}
+.inp:focus { border-color: var(--accent); }
+
+/* ── STORE LIST ── */
+.store-search {
+  position: relative; margin-bottom: 10px;
+}
+.store-search input { margin: 0; padding-left: 32px; }
+.store-search::before {
+  content: '🔍'; position: absolute; left: 10px; top: 50%;
+  transform: translateY(-50%); font-size: 13px; pointer-events: none;
+}
+.store-list {
+  border: 1.5px solid var(--border); border-radius: 10px;
+  height: 280px; overflow-y: auto; background: var(--surface);
+}
+.store-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; cursor: pointer; transition: background .15s;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.store-item:last-child { border-bottom: none; }
+.store-item:hover { background: var(--accent-light); }
+.store-item input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--accent); }
+.store-item.hidden { display: none; }
+.store-empty { text-align: center; padding: 60px 12px; color: var(--sub); font-size: 12px; }
+
+.sel-count {
+  font-size: 11px; color: var(--accent); font-weight: 600;
+  text-align: right; margin-top: 5px;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 11px 18px; border-radius: 10px; border: none;
+  font-family: 'Sora', sans-serif; font-weight: 700; font-size: 13px;
+  cursor: pointer; transition: all .2s; width: 100%;
+}
+.btn-primary { background: var(--accent); color: white; box-shadow: 0 2px 8px rgba(37,99,235,.35); }
+.btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(37,99,235,.4); }
+.btn-green { background: var(--green); color: white; box-shadow: 0 2px 8px rgba(5,150,105,.3); }
+.btn-green:hover { background: #047857; }
+.btn-outline { background: var(--white); color: var(--sub); border: 1.5px solid var(--border); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 8px; width: auto; }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none !important; }
+
+.btn-row { display: flex; gap: 8px; }
+
+/* ── DASHBOARD ── */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--white); border-radius: 14px; padding: 18px 20px;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.sc-blue::before { background: var(--accent); }
+.sc-green::before { background: var(--green); }
+.sc-orange::before { background: var(--orange); }
+.sc-purple::before { background: var(--purple); }
+.stat-label { font-size: 11px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: .5px; }
+.stat-val { font-size: 26px; font-weight: 800; color: var(--text); font-family: 'IBM Plex Mono', monospace; margin: 4px 0; }
+.stat-sub { font-size: 11px; color: var(--sub); }
+
+/* ── SECTION HEADER ── */
+.sec-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.sec-title { font-size: 15px; font-weight: 700; }
+.sec-actions { display: flex; gap: 8px; }
+
+/* ── TABLE ── */
+.tbl-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead th {
+  background: var(--surface); padding: 10px 14px;
+  text-align: left; font-weight: 700; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .5px; color: var(--sub);
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+  position: sticky; top: 0;
+}
+tbody td {
+  padding: 9px 14px; border-bottom: 1px solid #f1f4fa;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #fafbff; }
+.mono { font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+.bold { font-weight: 700; }
+.t-green { color: var(--green); font-weight: 700; }
+.t-red { color: var(--red); font-weight: 700; }
+.t-orange { color: var(--orange); font-weight: 700; }
+.t-blue { color: var(--accent); font-weight: 700; }
+.t-purple { color: var(--purple); font-weight: 700; }
+.t-gray { color: var(--sub); }
+
+/* ── STATUS BADGES ── */
+.badge-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+.bp-green { background: var(--green-light); color: var(--green); }
+.bp-red { background: var(--red-light); color: var(--red); }
+.bp-orange { background: var(--orange-light); color: var(--orange); }
+.bp-blue { background: var(--accent-light); color: var(--accent); }
+.bp-gray { background: var(--surface); color: var(--sub); }
+
+/* ── TABS (inner) ── */
+.inner-tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+.itab {
+  padding: 8px 16px; border-radius: 8px 8px 0 0; cursor: pointer;
+  font-size: 13px; font-weight: 600; color: var(--sub);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: all .15s;
+}
+.itab:hover { color: var(--text); }
+.itab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.itab-pane { display: none; }
+.itab-pane.active { display: block; }
+
+/* ── DIVIDER ── */
+hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+/* ── PAGE SECTIONS ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── MEMORY BADGE ── */
+.mem-badge {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 12px; border-radius: 9px;
+  font-size: 11px; font-weight: 600;
+  margin-top: 8px;
+}
+.mem-ok { background: var(--green-light); color: var(--green); }
+.mem-no { background: var(--red-light); color: var(--red); }
+
+/* ── EMPTY ── */
+.empty { text-align: center; padding: 60px 20px; color: var(--sub); }
+.empty .big { font-size: 48px; margin-bottom: 12px; }
+.empty p { font-size: 13px; }
+
+/* ── DIFF HIGHLIGHT ── */
+.row-ok td { background: #f0fdf4 !important; }
+.row-miss td { background: #fff7ed !important; }
+.row-err td { background: #fef2f2 !important; }
+
+/* ── SUMMARY MATCH ── */
+.match-bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; margin-top: 4px; }
+.match-fill { height: 100%; border-radius: 4px; transition: width .4s; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #c4c9d8; }
+
+/* ── MISC ── */
+.mb12 { margin-bottom: 12px; }
+.mb16 { margin-bottom: 16px; }
+.mb20 { margin-bottom: 20px; }
+.mt8 { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.row-flex { display: flex; gap: 10px; align-items: center; }
+.flex1 { flex: 1; }
+.tag-dc {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+  background: var(--purple-light); color: var(--purple);
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topbar">
+  <div class="logo">📦 YODY<span>Logistics</span> <span class="logo-ver">v7.0</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goPage('plan')" id="nt-plan">⚡ Lập Kế Hoạch</button>
+    <button class="nav-tab" onclick="goPage('reconcile')" id="nt-reconcile">🔍 Đối Soát <span class="badge" id="badge-issues" style="display:none">0</span></button>
+    <button class="nav-tab" onclick="goPage('overview')" id="nt-overview">📊 Tổng Hợp SL</button>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- ══════════════════════════════
+     SIDEBAR
+══════════════════════════════ -->
+<div class="sidebar">
+
+  <!-- DB CỐ ĐỊNH -->
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:#dbeafe">🏪</span>Danh mục Cửa hàng</div>
+    <div class="upload-item">
+      <div class="upload-btn" id="ubStore">
+        <input type="file" accept=".xlsx,.xls" id="fileStore" onchange="loadStore(event)">
+        📂 Chọn file danh mục CH
+      </div>
+    </div>
+    <div class="mem-badge" id="memBadge">
+      <span id="memIcon">⚠️</span> <span id="memText">Chưa có dữ liệu</span>
+    </div>
+    <div style="font-size:11px;color:var(--sub);margin-top:6px">
+      Cột A: Mã CH &nbsp;|&nbsp; Cột B: Tên CH<br>
+      <em>Dữ liệu được lưu tự động vào trình duyệt</em>
+    </div>
+  </div>
+
+  <hr style="margin:0">
+
+  <!-- FILE HÀNG NGÀY -->
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:#d1fae5">📋</span>File Kế Hoạch (mỗi lần)</div>
+    <div class="upload-item">
+      <span class="upload-label">SKU & SL Tổng cần nhập</span>
+      <div class="upload-btn" id="ubSKU">
+        <input type="file" accept=".xlsx,.xls" id="fileSKU" onchange="loadSKU(event)">
+        📊 Cột A: Mã SP &nbsp;|&nbsp; Cột B: SL Tổng
+      </div>
+    </div>
+    <div class="upload-item">
+      <span class="upload-label">File chia hàng kế hoạch</span>
+      <div class="upload-btn" id="ubData">
+        <input type="file" accept=".xlsx,.xls" id="fileData" onchange="loadData(event)">
+        📦 Mã SP | Cửa hàng | SL
+      </div>
+    </div>
+  </div>
+
+  <!-- ĐẦU CẤP -->
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:#ede9fe">🏷️</span>Tên 4 Đầu Cấp</div>
+    <input class="inp" id="cap0" value="Miền Bắc" placeholder="Đầu cấp 1">
+    <input class="inp" id="cap1" value="Miền Nam" placeholder="Đầu cấp 2">
+    <input class="inp" id="cap2" value="Miền Trung" placeholder="Đầu cấp 3">
+    <input class="inp" id="cap3" value="Tây Nguyên" placeholder="Đầu cấp 4">
+  </div>
+
+  <!-- KHO ĐẶC BIỆT -->
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:#fee2e2">⭐</span>Kho Đặc Biệt</div>
+    <div class="store-search">
+      <input class="inp" id="sSearch" placeholder="Tìm tên cửa hàng..." oninput="filterStores()">
+    </div>
+    <div id="sList" class="store-list">
+      <div class="store-empty">📂 Upload file chia hàng để hiển thị danh sách</div>
+    </div>
+    <div class="sel-count" id="selCount">Chưa chọn kho nào</div>
+  </div>
+
+  <!-- ACTION -->
+  <button class="btn btn-primary" onclick="run()">⚡ Xử Lý & Phân Chia</button>
+
+</div>
+
+<!-- ══════════════════════════════
+     MAIN CONTENT
+══════════════════════════════ -->
+<div class="main">
+
+<!-- ── PAGE: KẾ HOẠCH ── -->
+<div class="page active" id="page-plan">
+
+  <!-- Stats -->
+  <div class="stat-grid" id="statGrid">
+    <div class="stat-card sc-blue">
+      <div class="stat-label">Tổng mã SP</div>
+      <div class="stat-val" id="st-sku">—</div>
+      <div class="stat-sub">SKU duy nhất</div>
+    </div>
+    <div class="stat-card sc-green">
+      <div class="stat-label">Tổng SL chia</div>
+      <div class="stat-val" id="st-qty">—</div>
+      <div class="stat-sub">Tất cả cửa hàng</div>
+    </div>
+    <div class="stat-card sc-orange">
+      <div class="stat-label">SL kho ĐB</div>
+      <div class="stat-val" id="st-spec">—</div>
+      <div class="stat-sub" id="st-spec-n">Kho đặc biệt</div>
+    </div>
+    <div class="stat-card sc-purple">
+      <div class="stat-label">SL thực phân</div>
+      <div class="stat-val" id="st-net">—</div>
+      <div class="stat-sub">4 đầu cấp</div>
+    </div>
+  </div>
+
+  <!-- Đầu cấp summary -->
+  <div class="mb20" id="capGrid" style="display:none">
+    <div class="sec-header">
+      <div class="sec-title">Phân bổ theo Đầu Cấp</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px" id="capCards"></div>
+  </div>
+
+  <!-- Kết quả -->
+  <div id="planResult" style="display:none">
+    <div class="sec-header">
+      <div class="sec-title">📋 Bảng Tổng Hợp Kế Hoạch</div>
+      <div class="sec-actions">
+        <input class="inp" id="planSearch" placeholder="🔍 Tìm mã SP..." oninput="filterPlan()" style="width:200px;margin:0">
+        <button class="btn btn-green btn-sm" onclick="exportPlan()">📥 Xuất KH Excel</button>
+      </div>
+    </div>
+    <div class="tbl-wrap mb20">
+      <table id="tblPlan"></table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── PAGE: ĐỐI SOÁT ── -->
+<div class="page" id="page-reconcile">
+
+  <!-- Upload file thực tế -->
+  <div class="card mb20">
+    <div class="card-title"><span class="icon" style="background:#d1fae5">📥</span>Upload File Chia Hàng Thực Tế</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <span class="upload-label">File thực tế — Kho Bình Thường</span>
+        <div class="upload-btn" id="ubActBT">
+          <input type="file" accept=".xlsx,.xls" id="fileActBT" onchange="loadActual(event,'bt')">
+          📦 Tên CH hoặc Mã CH | Mã SP | SL Thực
+        </div>
+        <div style="font-size:11px;color:var(--sub);margin-top:5px">
+          Cột A: Tên/Mã CH &nbsp;|&nbsp; Cột B: Mã SP &nbsp;|&nbsp; Cột C: SL thực tế
+        </div>
+      </div>
+      <div>
+        <span class="upload-label">File thực tế — Kho Đặc Biệt</span>
+        <div class="upload-btn" id="ubActDB">
+          <input type="file" accept=".xlsx,.xls" id="fileActDB" onchange="loadActual(event,'db')">
+          ⭐ Tên CH hoặc Mã CH | Mã SP | SL Thực
+        </div>
+        <div style="font-size:11px;color:var(--sub);margin-top:5px">
+          Cột A: Tên/Mã CH &nbsp;|&nbsp; Cột B: Mã SP &nbsp;|&nbsp; Cột C: SL thực tế
+        </div>
+      </div>
+    </div>
+    <div class="mt12">
+      <button class="btn btn-primary" style="width:auto;padding:10px 24px" onclick="runReconcile()">🔍 Chạy Đối Soát</button>
+    </div>
+  </div>
+
+  <!-- Kết quả đối soát -->
+  <div id="recResult" style="display:none">
+
+    <!-- Tóm tắt -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px" id="recStats"></div>
+
+    <!-- Tabs -->
+    <div class="inner-tabs">
+      <div class="itab active" onclick="switchItab('bt')" id="itab-bt">🏪 Kho Bình Thường</div>
+      <div class="itab" onclick="switchItab('db')" id="itab-db">⭐ Kho Đặc Biệt</div>
+    </div>
+
+    <!-- BT Tab -->
+    <div class="itab-pane active" id="ip-bt">
+      <div class="sec-header">
+        <div class="sec-title">So sánh Kho Bình Thường</div>
+        <div class="sec-actions">
+          <input class="inp" id="recBTSearch" placeholder="🔍 Tìm mã SP, cửa hàng..." oninput="filterRecBT()" style="width:220px;margin:0">
+          <select class="inp" id="recBTFilter" onchange="filterRecBT()" style="width:140px;margin:0">
+            <option value="all">Tất cả</option>
+            <option value="miss">Thiếu chia</option>
+            <option value="over">Dư chia</option>
+            <option value="ok">Khớp</option>
+            <option value="notfound">Không có KH</option>
+          </select>
+          <button class="btn btn-green btn-sm" onclick="exportRecBT()">📥 Xuất BT</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table id="tblRecBT"></table>
+      </div>
+    </div>
+
+    <!-- DB Tab -->
+    <div class="itab-pane" id="ip-db">
+      <div class="sec-header">
+        <div class="sec-title">So sánh Kho Đặc Biệt</div>
+        <div class="sec-actions">
+          <input class="inp" id="recDBSearch" placeholder="🔍 Tìm mã SP, cửa hàng..." oninput="filterRecDB()" style="width:220px;margin:0">
+          <select class="inp" id="recDBFilter" onchange="filterRecDB()" style="width:140px;margin:0">
+            <option value="all">Tất cả</option>
+            <option value="miss">Thiếu chia</option>
+            <option value="over">Dư chia</option>
+            <option value="ok">Khớp</option>
+            <option value="notfound">Không có KH</option>
+          </select>
+          <button class="btn btn-green btn-sm" onclick="exportRecDB()">📥 Xuất ĐB</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table id="tblRecDB"></table>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="recEmpty" class="empty">
+    <div class="big">🔍</div>
+    <p>Chạy kế hoạch trước, sau đó upload file thực tế và nhấn Đối Soát</p>
+  </div>
+
+</div>
+
+<!-- ── PAGE: TỔNG HỢP SL ── -->
+<div class="page" id="page-overview">
+
+  <div id="ovResult" style="display:none">
+    <div class="sec-header mb16">
+      <div class="sec-title">📊 Tổng Hợp Số Lượng — Kế Hoạch vs Thực Tế</div>
+      <div class="sec-actions">
+        <select class="inp" id="ovFilter" onchange="filterOv()" style="width:160px;margin:0">
+          <option value="all">Tất cả mã SP</option>
+          <option value="miss">Thiếu SL</option>
+          <option value="over">Dư SL</option>
+          <option value="ok">Khớp SL</option>
+          <option value="nodata">Chưa có thực tế</option>
+        </select>
+        <button class="btn btn-green btn-sm" onclick="exportOv()">📥 Xuất Tổng Hợp</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="tblOv"></table>
+    </div>
+  </div>
+
+  <div id="ovEmpty" class="empty">
+    <div class="big">📊</div>
+    <p>Chạy kế hoạch để xem tổng hợp số lượng</p>
+  </div>
+
+</div>
+
+</div><!-- end .main -->
+</div><!-- end .layout -->
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let mStore = {};   // cleanStr(name) -> {code, name}
+let mSKU = {};     // sku -> totalQty
+let rawData = [];  // [{sku, store, qty}]
+let specials = []; // selected special store names
+
+let planSummary = [];  // [{sku, prefix, totalDiv, specQty, specDetail, netQty, cap, slTong}]
+let planDetail = [];   // [{dc, chCode, sku, chName, qty}]
+
+let actualBT = []; // [{key, chId, sku, qty}]  (key = cleanStr(chId)+'|'+sku)
+let actualDB = [];
+
+let recBTRows = [], recDBRows = [], ovRows = [];
+let filtRecBT = [], filtRecDB = [], filtOv = [];
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+window.onload = () => {
+  const saved = localStorage.getItem('yody_v7_stores');
+  if (saved) {
+    mStore = JSON.parse(saved);
+    setBadge(true, Object.keys(mStore).length + ' cửa hàng đã lưu');
+  } else {
+    setBadge(false, 'Chưa có dữ liệu cửa hàng');
+  }
+};
+
+function setBadge(ok, txt) {
+  const b = document.getElementById('memBadge');
+  b.className = 'mem-badge ' + (ok ? 'mem-ok' : 'mem-no');
+  document.getElementById('memIcon').textContent = ok ? '✅' : '⚠️';
+  document.getElementById('memText').textContent = txt;
+}
+
+// ═══════════════════════════════════════════
+//  PAGE NAVIGATION
+// ═══════════════════════════════════════════
+function goPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nt-' + name).classList.add('active');
+}
+
+function switchItab(name) {
+  document.querySelectorAll('.itab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.itab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('itab-' + name).classList.add('active');
+  document.getElementById('ip-' + name).classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════
+function clean(s) {
+  if (!s) return '';
+  return s.toString().toLowerCase().trim()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '');
+}
+
+function num(n) { return (n||0).toLocaleString('vi-VN'); }
+
+function fmt(n) {
+  if (n === undefined || n === null || n === '') return '—';
+  return Number(n).toLocaleString('vi-VN');
+}
+
+function diffBadge(plan, actual) {
+  if (actual === undefined || actual === null) return '<span class="badge-pill bp-gray">Chưa có TT</span>';
+  const d = actual - plan;
+  if (d === 0) return '<span class="badge-pill bp-green">✓ Khớp</span>';
+  if (d > 0) return `<span class="badge-pill bp-blue">+${num(d)} dư</span>`;
+  return `<span class="badge-pill bp-red">${num(d)} thiếu</span>`;
+}
+
+function rowClass(plan, actual) {
+  if (actual === undefined || actual === null) return '';
+  const d = actual - plan;
+  if (d === 0) return 'row-ok';
+  if (d > 0) return '';
+  return d < -5 ? 'row-err' : 'row-miss';
+}
+
+// Lookup store by name or code
+function resolveStore(val) {
+  const v = clean(val);
+  // Try by name
+  if (mStore[v]) return mStore[v];
+  // Try by code
+  const byCode = Object.values(mStore).find(s => clean(s.code) === v);
+  if (byCode) return byCode;
+  // Return raw
+  return { code: val, name: val };
+}
+
+// ═══════════════════════════════════════════
+//  FILE LOADING
+// ═══════════════════════════════════════════
+function loadStore(e) {
+  readXLSX(e, (data) => {
+    let temp = {};
+    data.slice(1).forEach(r => {
+      if (r[1]) {
+        const n = r[1].toString().trim();
+        temp[clean(n)] = { code: (r[0]||'').toString().trim(), name: n };
+      }
+    });
+    mStore = temp;
+    localStorage.setItem('yody_v7_stores', JSON.stringify(mStore));
+    setBadge(true, Object.keys(mStore).length + ' CH đã lưu');
+    setLoaded('ubStore');
+    alert('✅ Đã lưu ' + Object.keys(mStore).length + ' cửa hàng vào bộ nhớ!');
+  });
+}
+
+function loadSKU(e) {
+  readXLSX(e, (data) => {
+    mSKU = {};
+    data.slice(1).forEach(r => {
+      if (r[0]) mSKU[r[0].toString().trim().toUpperCase()] = Number(r[1]) || 0;
+    });
+    setLoaded('ubSKU');
+    alert('✅ Đã nạp ' + Object.keys(mSKU).length + ' mã SKU!');
+  });
+}
+
+function loadData(e) {
+  readXLSX(e, (data) => {
+    rawData = [];
+    data.slice(1).forEach(r => {
+      const sku = r[0]?.toString().trim().toUpperCase();
+      const store = r[1]?.toString().trim();
+      const qty = Number(r[2]) || 0;
+      if (sku && store) rawData.push({ sku, store, qty });
+    });
+    // Build store list
+    const stores = [...new Set(rawData.map(r => r.store))].sort();
+    document.getElementById('sList').innerHTML = stores.map(s => `
+      <label class="store-item">
+        <input type="checkbox" class="chk-s" value="${s}" onchange="updateSelCount()"> <span>${s}</span>
+      </label>`).join('');
+    setLoaded('ubData');
+    updateSelCount();
+  });
+}
+
+function loadActual(e, type) {
+  readXLSX(e, (data) => {
+    const rows = [];
+    data.slice(1).forEach(r => {
+      const chId = r[0]?.toString().trim();
+      const sku = r[1]?.toString().trim().toUpperCase();
+      const qty = Number(r[2]) || 0;
+      if (chId && sku) rows.push({ chId, sku, qty, key: clean(chId)+'||'+sku });
+    });
+    if (type === 'bt') { actualBT = rows; setLoaded('ubActBT'); }
+    else { actualDB = rows; setLoaded('ubActDB'); }
+  });
+}
+
+function readXLSX(e, cb) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+    const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+    cb(data);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function setLoaded(id) {
+  document.getElementById(id).classList.add('loaded');
+}
+
+// ═══════════════════════════════════════════
+//  FILTER STORES
+// ═══════════════════════════════════════════
+function filterStores() {
+  const q = clean(document.getElementById('sSearch').value);
+  document.querySelectorAll('.store-item').forEach(el => {
+    el.classList.toggle('hidden', q && !clean(el.querySelector('span').textContent).includes(q));
+  });
+}
+
+function updateSelCount() {
+  specials = Array.from(document.querySelectorAll('.chk-s:checked')).map(c => c.value);
+  const el = document.getElementById('selCount');
+  el.textContent = specials.length > 0 ? `Đã chọn ${specials.length} kho đặc biệt` : 'Chưa chọn kho nào';
+  el.style.color = specials.length > 0 ? 'var(--red)' : 'var(--sub)';
+}
+
+// ═══════════════════════════════════════════
+//  MAIN PROCESSING
+// ═══════════════════════════════════════════
+function run() {
+  if (!rawData.length) return alert('⚠️ Vui lòng upload file chia hàng!');
+
+  specials = Array.from(document.querySelectorAll('.chk-s:checked')).map(c => c.value);
+  const specialSet = new Set(specials);
+  const caps = [0,1,2,3].map(i => ({
+    id: i,
+    name: document.getElementById('cap'+i).value || ('Đầu cấp '+(i+1)),
+    qty: 0, skus: 0
+  }));
+
+  // Aggregate
+  const groups = {};
+  rawData.forEach(({ sku, store, qty }) => {
+    const isSpec = specialSet.has(store);
+    if (!groups[sku]) groups[sku] = { sku, prefix: sku.substring(0,10), totalDiv:0, specQty:0, specDetail:{}, details:[] };
+    if (isSpec) {
+      groups[sku].specQty += qty;
+      groups[sku].specDetail[store] = (groups[sku].specDetail[store]||0) + qty;
+    } else {
+      groups[sku].totalDiv += qty;
+      groups[sku].details.push({ name: store, qty });
+    }
+  });
+
+  // Distribute to heads (greedy balance by qty)
+  const sorted = Object.values(groups).sort((a,b) => b.totalDiv - a.totalDiv);
+  sorted.forEach(item => {
+    caps.sort((a,b) => a.qty - b.qty || a.skus - b.skus);
+    item.cap = caps[0].name;
+    caps[0].qty += item.totalDiv;
+    caps[0].skus++;
+  });
+
+  // Build planSummary
+  planSummary = Object.values(groups).sort((a,b) => a.sku.localeCompare(b.sku)).map(g => ({
+    ...g,
+    netQty: g.totalDiv,
+    slTong: mSKU[g.sku.toUpperCase()] ?? ''
+  }));
+
+  // Build planDetail
+  planDetail = [];
+  planSummary.forEach(s => {
+    s.details.sort((a,b) => a.name.localeCompare(b.name)).forEach(d => {
+      const st = resolveStore(d.name);
+      planDetail.push({ dc: s.cap, chCode: st.code, sku: s.sku, chName: d.name, qty: d.qty });
+    });
+    // Special kho
+    specials.forEach(sp => {
+      if (s.specDetail[sp]) {
+        const st = resolveStore(sp);
+        planDetail.push({ dc: '⭐ Kho ĐB', chCode: st.code, sku: s.sku, chName: sp, qty: s.specDetail[sp] });
+      }
+    });
+  });
+
+  // Stats
+  const totalQty = planSummary.reduce((a,b) => a+b.totalDiv+b.specQty, 0);
+  const totalSpec = planSummary.reduce((a,b) => a+b.specQty, 0);
+  const totalNet = planSummary.reduce((a,b) => a+b.totalDiv, 0);
+
+  document.getElementById('st-sku').textContent = planSummary.length;
+  document.getElementById('st-qty').textContent = num(totalQty);
+  document.getElementById('st-spec').textContent = num(totalSpec);
+  document.getElementById('st-spec-n').textContent = specials.length + ' kho đặc biệt';
+  document.getElementById('st-net').textContent = num(totalNet);
+
+  // Cap cards
+  const capFinal = caps.sort((a,b) => a.id-b.id);
+  const capColors = ['sc-blue','sc-green','sc-orange','sc-purple'];
+  document.getElementById('capCards').innerHTML = capFinal.map((c,i) => `
+    <div class="stat-card ${capColors[i]}">
+      <div class="stat-label">${c.name}</div>
+      <div class="stat-val">${num(c.qty)}</div>
+      <div class="stat-sub">${c.skus} mã SP</div>
+    </div>`).join('');
+  document.getElementById('capGrid').style.display = 'block';
+
+  renderPlan();
+  renderOverview();
+  document.getElementById('planResult').style.display = 'block';
+  document.getElementById('ovEmpty').style.display = 'none';
+  document.getElementById('ovResult').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════
+//  RENDER KẾ HOẠCH
+// ═══════════════════════════════════════════
+function renderPlan() {
+  const specCols = specials.map(s => `<th>${s}</th>`).join('');
+  let html = `<thead><tr>
+    <th>#</th><th>Mã SP</th><th>Nhóm</th>
+    <th>SL Chia (KH)</th><th>SL Tổng (NV)</th><th>SL Kho ĐB</th>
+    ${specCols}<th>Đầu Cấp</th>
+  </tr></thead><tbody>`;
+
+  planSummary.forEach((r,i) => {
+    const specVals = specials.map(s => `<td class="mono t-orange">${r.specDetail[s]||0}</td>`).join('');
+    html += `<tr>
+      <td class="t-gray">${i+1}</td>
+      <td class="mono bold">${r.sku}</td>
+      <td><span class="badge-pill bp-blue">${r.prefix}</span></td>
+      <td class="mono t-blue">${num(r.totalDiv)}</td>
+      <td class="mono">${r.slTong !== '' ? num(r.slTong) : '<span class="t-gray">—</span>'}</td>
+      <td class="mono t-orange">${num(r.specQty)}</td>
+      ${specVals}
+      <td><span class="tag-dc">${r.cap}</span></td>
+    </tr>`;
+  });
+
+  document.getElementById('tblPlan').innerHTML = html + '</tbody>';
+}
+
+function filterPlan() {
+  const q = clean(document.getElementById('planSearch').value);
+  document.querySelectorAll('#tblPlan tbody tr').forEach(tr => {
+    tr.style.display = q && !clean(tr.textContent).includes(q) ? 'none' : '';
+  });
+}
+
+// ═══════════════════════════════════════════
+//  RENDER OVERVIEW
+// ═══════════════════════════════════════════
+function renderOverview() {
+  // Build overview: per SKU, compare slTong vs (totalDiv + specQty)
+  ovRows = planSummary.map(r => {
+    const totalDivActual = getActualTotal(r.sku, 'bt');
+    const totalSpecActual = getActualTotal(r.sku, 'db');
+    const totalActual = (totalDivActual !== null || totalSpecActual !== null)
+      ? (totalDivActual||0) + (totalSpecActual||0) : null;
+    const planTotal = r.totalDiv + r.specQty;
+    const diff = totalActual !== null ? totalActual - planTotal : null;
+    let status = 'nodata';
+    if (diff !== null) {
+      if (diff === 0) status = 'ok';
+      else if (diff > 0) status = 'over';
+      else status = 'miss';
+    }
+    return { sku: r.sku, cap: r.cap, slTong: r.slTong, planBT: r.totalDiv, planDB: r.specQty, planTotal,
+             actBT: totalDivActual, actDB: totalSpecActual, totalActual, diff, status };
+  });
+
+  filtOv = [...ovRows];
+  renderOvTable();
+}
+
+function getActualTotal(sku, type) {
+  const arr = type === 'bt' ? actualBT : actualDB;
+  const found = arr.filter(r => r.sku === sku);
+  if (!found.length) return null;
+  return found.reduce((a,b) => a+b.qty, 0);
+}
+
+function renderOvTable() {
+  let html = `<thead><tr>
+    <th>#</th><th>Mã SP</th><th>Đầu Cấp</th>
+    <th>SL Tổng (NV)</th><th>KH Chia BT</th><th>KH Chia ĐB</th><th>KH Tổng</th>
+    <th>TT Chia BT</th><th>TT Chia ĐB</th><th>TT Tổng</th>
+    <th>Chênh Lệch</th><th>Trạng Thái</th>
+  </tr></thead><tbody>`;
+
+  filtOv.forEach((r,i) => {
+    const pct = r.slTong ? Math.min(100, Math.round((r.planTotal/r.slTong)*100)) : null;
+    const pctBar = pct !== null ? `<div class="match-bar"><div class="match-fill" style="width:${pct}%;background:${pct>=100?'var(--green)':'var(--orange)'}"></div></div>` : '';
+    html += `<tr class="${r.status==='miss'?'row-err':r.status==='ok'?'row-ok':''}">
+      <td class="t-gray">${i+1}</td>
+      <td class="mono bold">${r.sku}</td>
+      <td><span class="tag-dc">${r.cap}</span></td>
+      <td class="mono">${r.slTong!==''?num(r.slTong):'—'}${pctBar}</td>
+      <td class="mono t-blue">${num(r.planBT)}</td>
+      <td class="mono t-orange">${num(r.planDB)}</td>
+      <td class="mono bold">${num(r.planTotal)}</td>
+      <td class="mono">${r.actBT!==null?num(r.actBT):'<span class="t-gray">—</span>'}</td>
+      <td class="mono">${r.actDB!==null?num(r.actDB):'<span class="t-gray">—</span>'}</td>
+      <td class="mono bold">${r.totalActual!==null?num(r.totalActual):'<span class="t-gray">—</span>'}</td>
+      <td class="mono">${r.diff!==null?(r.diff>0?'<span class="t-blue">+'+num(r.diff)+'</span>':r.diff<0?'<span class="t-red">'+num(r.diff)+'</span>':'<span class="t-green">0</span>'):'—'}</td>
+      <td>${statusBadge(r.status)}</td>
+    </tr>`;
+  });
+
+  document.getElementById('tblOv').innerHTML = html + '</tbody>';
+}
+
+function filterOv() {
+  const f = document.getElementById('ovFilter').value;
+  filtOv = f === 'all' ? [...ovRows] : ovRows.filter(r => r.status === f);
+  renderOvTable();
+}
+
+function statusBadge(s) {
+  const map = { ok:'bp-green', miss:'bp-red', over:'bp-blue', nodata:'bp-gray' };
+  const lbl = { ok:'✓ Khớp', miss:'Thiếu', over:'Dư', nodata:'Chưa có TT' };
+  return `<span class="badge-pill ${map[s]}">${lbl[s]}</span>`;
+}
+
+// ═══════════════════════════════════════════
+//  RECONCILE
+// ═══════════════════════════════════════════
+function runReconcile() {
+  if (!planSummary.length) return alert('⚠️ Chạy kế hoạch trước!');
+  if (!actualBT.length && !actualDB.length) return alert('⚠️ Upload ít nhất 1 file thực tế!');
+
+  // Show loading state
+  document.getElementById('recEmpty').innerHTML = '<div class="empty"><div class="big">⏳</div><p>Đang xử lý đối soát...</p></div>';
+  document.getElementById('recEmpty').style.display = 'block';
+  document.getElementById('recResult').style.display = 'none';
+
+  // Defer heavy work so UI can update first
+  setTimeout(() => {
+    try {
+      _doReconcile();
+    } catch(e) {
+      alert('Lỗi đối soát: ' + e.message);
+      console.error(e);
+    }
+  }, 50);
+}
+
+function buildActualMap(arr) {
+  // Map: clean(chId)+'||'+sku -> total qty  (O(n) build, O(1) lookup)
+  const m = new Map();
+  arr.forEach(r => {
+    const k = clean(r.chId) + '||' + r.sku.toUpperCase();
+    m.set(k, (m.get(k) || 0) + r.qty);
+  });
+  return m;
+}
+
+function lookupActual(map, chName, chCode, sku) {
+  const s = sku.toUpperCase();
+  const byName = map.get(clean(chName) + '||' + s);
+  if (byName !== undefined) return byName;
+  if (chCode) {
+    const byCode = map.get(clean(chCode) + '||' + s);
+    if (byCode !== undefined) return byCode;
+  }
+  return null;
+}
+
+function _doReconcile() {
+  // ── Build actual Maps (O(n) each) ──
+  const actBTMap = buildActualMap(actualBT);
+  const actDBMap = buildActualMap(actualDB);
+
+  // ── BT ROWS ──
+  const btProcessed = new Set();
+  recBTRows = [];
+
+  // From plan side
+  planDetail.forEach(r => {
+    if (r.dc === '⭐ Kho ĐB') return;
+    const k = clean(r.chName) + '||' + r.sku.toUpperCase();
+    if (btProcessed.has(k)) return;
+    btProcessed.add(k);
+    if (r.chCode) btProcessed.add(clean(r.chCode) + '||' + r.sku.toUpperCase());
+    const act = lookupActual(actBTMap, r.chName, r.chCode, r.sku);
+    const d = act !== null ? act - r.qty : null;
+    const status = d === null ? 'notfound' : d === 0 ? 'ok' : d > 0 ? 'over' : 'miss';
+    recBTRows.push({ dc: r.dc, chCode: r.chCode, chName: r.chName, sku: r.sku, plan: r.qty, actual: act, diff: d, status });
+  });
+
+  // From actual side not in plan
+  actualBT.forEach(r => {
+    const st = resolveStore(r.chId);
+    const kId  = clean(r.chId)  + '||' + r.sku.toUpperCase();
+    const kName = clean(st.name) + '||' + r.sku.toUpperCase();
+    if (btProcessed.has(kId) || btProcessed.has(kName)) return;
+    btProcessed.add(kId);
+    recBTRows.push({ dc: '—', chCode: st.code, chName: st.name || r.chId, sku: r.sku, plan: 0, actual: r.qty, diff: r.qty, status: 'notfound' });
+  });
+
+  // ── DB ROWS ──
+  const dbProcessed = new Set();
+  recDBRows = [];
+
+  planDetail.forEach(r => {
+    if (r.dc !== '⭐ Kho ĐB') return;
+    const k = clean(r.chName) + '||' + r.sku.toUpperCase();
+    if (dbProcessed.has(k)) return;
+    dbProcessed.add(k);
+    if (r.chCode) dbProcessed.add(clean(r.chCode) + '||' + r.sku.toUpperCase());
+    const act = lookupActual(actDBMap, r.chName, r.chCode, r.sku);
+    const d = act !== null ? act - r.qty : null;
+    const status = d === null ? 'notfound' : d === 0 ? 'ok' : d > 0 ? 'over' : 'miss';
+    recDBRows.push({ chCode: r.chCode, chName: r.chName, sku: r.sku, plan: r.qty, actual: act, diff: d, status });
+  });
+
+  actualDB.forEach(r => {
+    const st = resolveStore(r.chId);
+    const kId  = clean(r.chId)  + '||' + r.sku.toUpperCase();
+    const kName = clean(st.name) + '||' + r.sku.toUpperCase();
+    if (dbProcessed.has(kId) || dbProcessed.has(kName)) return;
+    dbProcessed.add(kId);
+    recDBRows.push({ chCode: st.code, chName: st.name || r.chId, sku: r.sku, plan: 0, actual: r.qty, diff: r.qty, status: 'notfound' });
+  });
+
+  // ── Stats ──
+  const btMiss  = recBTRows.filter(r => r.status === 'miss').length;
+  const btOver  = recBTRows.filter(r => r.status === 'over').length;
+  const dbMiss  = recDBRows.filter(r => r.status === 'miss').length;
+  const dbOver  = recDBRows.filter(r => r.status === 'over').length;
+  const totalIssues = btMiss + btOver + dbMiss + dbOver;
+
+  const badge = document.getElementById('badge-issues');
+  badge.style.display = totalIssues > 0 ? '' : 'none';
+  badge.textContent = totalIssues;
+
+  document.getElementById('recStats').innerHTML = `
+    <div class="stat-card sc-blue">
+      <div class="stat-label">BT — Tổng dòng</div>
+      <div class="stat-val">${recBTRows.length}</div>
+      <div class="stat-sub">dòng so sánh</div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--red)">
+      <div class="stat-label">BT — Thiếu chia</div>
+      <div class="stat-val" style="color:var(--red)">${btMiss}</div>
+      <div class="stat-sub">cửa hàng cần bổ sung</div>
+    </div>
+    <div class="stat-card sc-purple">
+      <div class="stat-label">ĐB — Tổng dòng</div>
+      <div class="stat-val">${recDBRows.length}</div>
+      <div class="stat-sub">dòng so sánh</div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--orange)">
+      <div class="stat-label">ĐB — Có vấn đề</div>
+      <div class="stat-val" style="color:var(--orange)">${dbMiss + dbOver}</div>
+      <div class="stat-sub">lệch kế hoạch</div>
+    </div>
+  `;
+
+  filtRecBT = [...recBTRows];
+  filtRecDB = [...recDBRows];
+  renderRecBT();
+  renderRecDB();
+  renderOverview();
+
+  document.getElementById('recEmpty').style.display = 'none';
+  document.getElementById('recResult').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════
+//  RENDER RECONCILE TABLES  (tối ưu hiệu năng)
+// ═══════════════════════════════════════════
+const MAX_RENDER = 2000; // giới hạn render DOM, file lớn vẫn xuất đầy đủ
+
+function buildRecRow_BT(r) {
+  const diffHtml = r.diff !== null
+    ? (r.diff > 0 ? `<span class="t-blue">+${num(r.diff)}</span>`
+      : r.diff < 0 ? `<span class="t-red">${num(r.diff)}</span>`
+      : `<span class="t-green">0</span>`)
+    : '—';
+  return `<tr class="${rowClass(r.plan, r.actual)}">
+    <td>${r.dc !== '—' ? `<span class="tag-dc">${r.dc}</span>` : '<span class="t-gray">—</span>'}</td>
+    <td class="mono t-blue">${r.chCode||'—'}</td>
+    <td class="bold">${r.chName}</td>
+    <td class="mono">${r.sku}</td>
+    <td class="mono t-blue">${num(r.plan)}</td>
+    <td class="mono">${r.actual !== null ? num(r.actual) : '<span class="t-gray">—</span>'}</td>
+    <td class="mono">${diffHtml}</td>
+    <td>${statusBadge(r.status)}</td>
+  </tr>`;
+}
+
+function buildRecRow_DB(r) {
+  const diffHtml = r.diff !== null
+    ? (r.diff > 0 ? `<span class="t-blue">+${num(r.diff)}</span>`
+      : r.diff < 0 ? `<span class="t-red">${num(r.diff)}</span>`
+      : `<span class="t-green">0</span>`)
+    : '—';
+  return `<tr class="${rowClass(r.plan, r.actual)}">
+    <td class="mono t-blue">${r.chCode||'—'}</td>
+    <td class="bold">${r.chName}</td>
+    <td class="mono">${r.sku}</td>
+    <td class="mono t-orange">${num(r.plan)}</td>
+    <td class="mono">${r.actual !== null ? num(r.actual) : '<span class="t-gray">—</span>'}</td>
+    <td class="mono">${diffHtml}</td>
+    <td>${statusBadge(r.status)}</td>
+  </tr>`;
+}
+
+function renderRecBT() {
+  const shown = filtRecBT.slice(0, MAX_RENDER);
+  const truncated = filtRecBT.length > MAX_RENDER;
+  const note = truncated ? `<tr><td colspan="8" style="text-align:center;color:var(--orange);padding:10px;font-weight:600">
+    ⚠️ Hiển thị ${MAX_RENDER.toLocaleString()} / ${filtRecBT.length.toLocaleString()} dòng — Dùng bộ lọc để thu hẹp, hoặc xuất Excel để xem toàn bộ
+  </td></tr>` : '';
+  document.getElementById('tblRecBT').innerHTML =
+    `<thead><tr>
+      <th>Đầu Cấp</th><th>Mã CH</th><th>Tên Cửa Hàng</th><th>Mã SP</th>
+      <th>SL Kế Hoạch</th><th>SL Thực Tế</th><th>Chênh Lệch</th><th>Trạng Thái</th>
+    </tr></thead><tbody>${shown.map(buildRecRow_BT).join('')}${note}</tbody>`;
+}
+
+function filterRecBT() {
+  const q = clean(document.getElementById('recBTSearch').value);
+  const f = document.getElementById('recBTFilter').value;
+  filtRecBT = recBTRows.filter(r => {
+    const matchQ = !q || clean(r.sku).includes(q) || clean(r.chName).includes(q) || clean(r.chCode||'').includes(q) || clean(r.dc||'').includes(q);
+    const matchF = f === 'all' || r.status === f;
+    return matchQ && matchF;
+  });
+  renderRecBT();
+}
+
+function renderRecDB() {
+  const shown = filtRecDB.slice(0, MAX_RENDER);
+  const truncated = filtRecDB.length > MAX_RENDER;
+  const note = truncated ? `<tr><td colspan="7" style="text-align:center;color:var(--orange);padding:10px;font-weight:600">
+    ⚠️ Hiển thị ${MAX_RENDER.toLocaleString()} / ${filtRecDB.length.toLocaleString()} dòng — Dùng bộ lọc hoặc xuất Excel để xem toàn bộ
+  </td></tr>` : '';
+  document.getElementById('tblRecDB').innerHTML =
+    `<thead><tr>
+      <th>Mã CH</th><th>Tên Kho ĐB</th><th>Mã SP</th>
+      <th>SL Kế Hoạch</th><th>SL Thực Tế</th><th>Chênh Lệch</th><th>Trạng Thái</th>
+    </tr></thead><tbody>${shown.map(buildRecRow_DB).join('')}${note}</tbody>`;
+}
+
+function filterRecDB() {
+  const q = clean(document.getElementById('recDBSearch').value);
+  const f = document.getElementById('recDBFilter').value;
+  filtRecDB = recDBRows.filter(r => {
+    const matchQ = !q || clean(r.sku).includes(q) || clean(r.chName).includes(q) || clean(r.chCode||'').includes(q);
+    const matchF = f === 'all' || r.status === f;
+    return matchQ && matchF;
+  });
+  renderRecDB();
+}
+
+// ═══════════════════════════════════════════
+//  EXPORTS
+// ═══════════════════════════════════════════
+
+// Helper: apply basic styles to a worksheet
+function styleSheet(ws, headerRow, numCols) {
+  // Column widths
+  const colW = [];
+  for (let i = 0; i < numCols; i++) colW.push({ wch: 22 });
+  colW[0] = { wch: 28 }; // first col wider
+  ws['!cols'] = colW;
+  return ws;
+}
+
+function exportPlan() {
+  if (!planSummary.length) return alert('Chưa có dữ liệu kế hoạch! Hãy chạy xử lý trước.');
+  const wb = XLSX.utils.book_new();
+
+  // ── SHEET 1: TỔNG HỢP ──
+  // Thứ tự: Mã SP | Đầu Cấp | SL Tổng (NV) | SL Chia (BT) | [mỗi kho ĐB 1 cột]
+  const specHeaders = specials.length > 0 ? specials : [];
+  const s1Header = ['Mã Sản Phẩm', 'Đầu Cấp', 'SL Tổng (NV)', 'SL Chia BT', ...specHeaders];
+  const s1 = [s1Header];
+  planSummary.forEach(r => {
+    s1.push([
+      r.sku,
+      r.cap,
+      r.slTong !== '' ? r.slTong : '',
+      r.totalDiv,
+      ...specHeaders.map(s => r.specDetail[s] || 0)
+    ]);
+  });
+  const ws1 = XLSX.utils.aoa_to_sheet(s1);
+  ws1['!cols'] = [{ wch: 28 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, ...specHeaders.map(() => ({ wch: 20 }))];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Tổng Hợp');
+
+  // ── SHEET 2: CHI TIẾT KHO BT (bỏ kho ĐB) ──
+  const s2 = [['Đầu Cấp', 'Mã CH', 'Mã SP', 'Tên Cửa Hàng', 'Số Lượng']];
+  planDetail
+    .filter(r => r.dc !== '⭐ Kho ĐB')
+    .forEach(r => s2.push([r.dc, r.chCode, r.sku, r.chName, r.qty]));
+  const ws2 = XLSX.utils.aoa_to_sheet(s2);
+  ws2['!cols'] = [{ wch: 18 }, { wch: 14 }, { wch: 26 }, { wch: 40 }, { wch: 12 }];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Chi Tiết Kho BT');
+
+  // ── SHEET 3: CHI TIẾT KHO ĐẶC BIỆT ──
+  const s3 = [['Mã CH', 'Tên Kho ĐB', 'Mã SP', 'Số Lượng']];
+  planDetail
+    .filter(r => r.dc === '⭐ Kho ĐB')
+    .forEach(r => s3.push([r.chCode, r.chName, r.sku, r.qty]));
+  if (s3.length > 1) {
+    const ws3 = XLSX.utils.aoa_to_sheet(s3);
+    ws3['!cols'] = [{ wch: 14 }, { wch: 36 }, { wch: 26 }, { wch: 12 }];
+    XLSX.utils.book_append_sheet(wb, ws3, 'Kho Đặc Biệt');
+  }
+
+  XLSX.writeFile(wb, 'KH_PhanHang_' + today() + '.xlsx');
+  alert('✅ Đã xuất file KH_PhanHang_' + today() + '.xlsx thành công!');
+}
+
+function exportRecBT() {
+  if (!recBTRows.length) return alert('Chưa có dữ liệu đối soát BT! Hãy chạy đối soát trước.');
+  const wb = XLSX.utils.book_new();
+  const data = [['Đầu Cấp', 'Mã CH', 'Tên Cửa Hàng', 'Mã SP', 'SL Kế Hoạch', 'SL Thực Tế', 'Chênh Lệch', 'Trạng Thái']];
+  recBTRows.forEach(r => data.push([r.dc, r.chCode, r.chName, r.sku, r.plan, r.actual ?? '', r.diff ?? '', r.status]));
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{ wch: 18 }, { wch: 12 }, { wch: 38 }, { wch: 26 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 16 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'Đối Soát Kho BT');
+  XLSX.writeFile(wb, 'DoiSoat_KhoBT_' + today() + '.xlsx');
+  alert('✅ Đã xuất file DoiSoat_KhoBT_' + today() + '.xlsx!');
+}
+
+function exportRecDB() {
+  if (!recDBRows.length) return alert('Chưa có dữ liệu đối soát Kho ĐB!');
+  const wb = XLSX.utils.book_new();
+  const data = [['Mã CH', 'Tên Kho ĐB', 'Mã SP', 'SL Kế Hoạch', 'SL Thực Tế', 'Chênh Lệch', 'Trạng Thái']];
+  recDBRows.forEach(r => data.push([r.chCode, r.chName, r.sku, r.plan, r.actual ?? '', r.diff ?? '', r.status]));
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{ wch: 12 }, { wch: 36 }, { wch: 26 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 16 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'Đối Soát Kho ĐB');
+  XLSX.writeFile(wb, 'DoiSoat_KhoDB_' + today() + '.xlsx');
+  alert('✅ Đã xuất file DoiSoat_KhoDB_' + today() + '.xlsx!');
+}
+
+function exportRecSheet(rows, headers, mapper, filename) {
+  if (!rows.length) return alert('Không có dữ liệu!');
+  const wb = XLSX.utils.book_new();
+  const data = [headers, ...rows.map(mapper)];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), 'Đối Soát');
+  XLSX.writeFile(wb, filename);
+}
+
+function exportOv() {
+  if (!ovRows.length) return alert('Chưa có dữ liệu tổng hợp! Hãy chạy xử lý trước.');
+  const wb = XLSX.utils.book_new();
+  const data = [['Mã SP', 'Đầu Cấp', 'SL Tổng (NV)', 'KH Chia BT', 'KH Chia ĐB', 'KH Tổng', 'TT Chia BT', 'TT Chia ĐB', 'TT Tổng', 'Chênh Lệch', 'Trạng Thái']];
+  ovRows.forEach(r => data.push([
+    r.sku, r.cap, r.slTong !== '' ? r.slTong : '',
+    r.planBT, r.planDB, r.planTotal,
+    r.actBT ?? '', r.actDB ?? '', r.totalActual ?? '',
+    r.diff ?? '', r.status
+  ]));
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{ wch: 28 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'Tổng Hợp SL');
+  XLSX.writeFile(wb, 'TongHop_SL_' + today() + '.xlsx');
+  alert('✅ Đã xuất file TongHop_SL_' + today() + '.xlsx!');
+}
+
+function today() {
+  return new Date().toISOString().slice(0,10).replace(/-/g,'');
+}
+</script>
+</body>
+</html>
